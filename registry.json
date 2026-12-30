@@ -1,0 +1,42 @@
+[
+  {
+    "id": "spinning-cube",
+    "title": "Cubo Rotante",
+    "tag": "Geometria",
+    "description": "Cubo che ruota con MeshNormalMaterial.",
+    "author": "contributor",
+    "thumbnail": "assets/thumbnails/spinning-cube.png"
+  },
+  {
+    "id": "dodge-cube",
+    "title": "Dodge Cube",
+    "tag": "Gaming",
+    "description": "Schiva i blocchi rossi e raccogli le monete gialle. Velocità crescente.",
+    "author": "contributor",
+    "thumbnail": "assets/thumbnails/dodge-cube.png"
+  },
+  {
+    "id": "torus-knot",
+    "title": "Torus Knot",
+    "tag": "Geometria",
+    "description": "Toroide annodato con sfere orbitanti e luce dinamica.",
+    "author": "contributor",
+    "thumbnail": "assets/thumbnails/torus-knot.png"
+  },
+  {
+    "id": "particle-wave",
+    "title": "Particle Wave",
+    "tag": "Particelle",
+    "description": "Onda di 6400 particelle animate con colori gradient.",
+    "author": "contributor",
+    "thumbnail": "assets/thumbnails/particle-wave.png"
+  },
+  {
+    "id": "fantasy-character",
+    "title": "Fantasy Knight",
+    "tag": "Personaggio 3D",
+    "description": "Cavaliere fantasy con armatura, spada, mantello animato e particelle magiche.",
+    "author": "contributor",
+    "thumbnail": "assets/thumbnails/fantasy-character.png"
+  }
+]

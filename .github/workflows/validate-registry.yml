@@ -1,0 +1,23 @@
+name: Validate registry
+on:
+  pull_request:
+    paths: ['registry.json', 'experiences/**']
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: node -e "
+          const fs=require('fs');
+          const r=JSON.parse(fs.readFileSync('registry.json','utf8'));
+          const ids=new Set();
+          for (const e of r) {
+            if (!/^[a-z0-9-]+$/.test(e.id)) throw new Error('invalid id: '+e.id);
+            if (ids.has(e.id)) throw new Error('duplicate id: '+e.id);
+            ids.add(e.id);
+            if (!fs.existsSync('experiences/'+e.id+'/index.html')) throw new Error('missing index.html for '+e.id);
+          }
+          console.log('OK: '+r.length+' experiences');
+        "
