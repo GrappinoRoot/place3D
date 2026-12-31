@@ -18,5 +18,15 @@ if (!id || !/^[a-z0-9-]+$/.test(id)) {
             document.getElementById('author').textContent = 'di ' + item.author;
             document.getElementById('tag').textContent = item.tag;
             document.getElementById('fullscreen').href = 'experiences/' + id + '/index.html';
+
+            document.getElementById('fullscreen').addEventListener('click', (e) => {
+                e.preventDefault();
+                const frame = document.getElementById('frame');
+                if (frame.requestFullscreen) {
+                    frame.requestFullscreen();
+                } else if (frame.webkitRequestFullscreen) {
+                    frame.webkitRequestFullscreen();
+                }
+            });
         });
 }

@@ -11,20 +11,20 @@ const scene = new THREE.Scene();
 scene.fog = new THREE.FogExp2(0x0b0f1a, 0.025);
 
 const camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.1, 200);
-camera.position.set(0, 0, 0);
+camera.position.set(0, 5, 5);
 camera.lookAt(0, 0, -1);
 
 // ─── Lights ─────────────────────────────────────────────────────
 scene.add(new THREE.AmbientLight(0x334466, 0.8));
 
 const pointLight = new THREE.PointLight(0x6c5ce7, 2, 60);
-pointLight.position.set(0, 0, 0);
+pointLight.position.set(3, 1, 5);
 scene.add(pointLight);
 
 // ─── Hollow boxes ───────────────────────────────────────────────
-const TUNNEL_LENGTH = 120;      // how far ahead boxes spawn
-const BOX_COUNT = 80;
-const SPEED = 8;
+const TUNNEL_LENGTH = 160;      // how far ahead boxes spawn
+const BOX_COUNT = 220;
+const SPEED = 13;
 
 // palette matching the video vibe but tuned for dark background
 const COLORS = [
@@ -50,7 +50,7 @@ function spawnBox(z) {
   const geo = randomBox();
   const edges = new THREE.EdgesGeometry(geo);
   const color = COLORS[Math.floor(Math.random() * COLORS.length)];
-  const mat = new THREE.LineBasicMaterial({ color, transparent: true, opacity: 0.5 + Math.random() * 0.4 });
+  const mat = new THREE.LineBasicMaterial({ color, transparent: true, opacity: 0.2 + Math.random() * 0.4 });
   const line = new THREE.LineSegments(edges, mat);
 
   // spread around the tunnel
@@ -108,7 +108,7 @@ function recycle(box) {
 
 function animate() {
   requestAnimationFrame(animate);
-  const dt = Math.min(clock.getDelta(), 0.05);
+  const dt = Math.min(clock.getDelta(), 0.1);
 
   // move all boxes toward camera (simulates camera flying forward)
   for (const box of boxes) {

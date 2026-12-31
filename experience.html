@@ -26,13 +26,31 @@
         }
 
         .hero {
-            text-align: center;
-            padding: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 2px 0;
+            margin-bottom: 16px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
         }
 
-        .hero h1 {
-            font-size: clamp(2rem, 6vw, 4rem);
-            font-weight: 800;
+        .hero .logo {
+            color: #e1d9d9;
+            text-decoration: none;
+            font-size: 0.9rem;
+            padding: 2px 8px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 8px;
+            transition: border-color 0.2s;
+        }
+
+        .hero .logo:hover {
+            border-color: #d3198c;
+        }
+
+        .hero p {
+            font-weight: 700;
+            font-size: 1.1rem;
         }
 
         #frame {
@@ -87,17 +105,19 @@
         }
     </style>
 </head>
+
 <body>
     <header class="hero">
-        <a class="logo" href="index.html">Torna alla galleria</a>
+        <a class="logo" href="index.html"> <- Torna alla galleria</a>
         <p>Place3D</p>
     </header>
-    <iframe id="frame"></iframe>
+    <iframe id="frame" allowfullscreen></iframe>
     <div id="info">
         <h1 id="title"></h1>
         <p id="description"></p>
+        <p id="author"></p>
         <span id="tag"></span>
-        <a id="fullscreen" href="#" target="_blank">Apri fullscreen ↗</a>
+        <a id="fullscreen">Apri fullscreen ↗</a>
     </div>
-<script src="experience.js" defer></script>
+    <script src="experience.js" defer></script>
 </body>
