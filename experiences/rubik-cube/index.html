@@ -1,0 +1,484 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rubik — 3D Cube</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #101113;
+      --panel: #191b1f;
+      --line: #30343a;
+      --fg: #f1f2ed;
+      --muted: #92979f;
+      --accent: #c5f467;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      overflow: hidden;
+      background: radial-gradient(ellipse at 50% 42%, #202329 0%, var(--bg) 62%);
+      color: var(--fg);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    header {
+      height: 76px;
+      padding: 0 30px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #ffffff12;
+      background: #101113d9;
+      position: relative;
+      z-index: 2;
+    }
+    .brand { font-size: 13px; font-weight: 750; letter-spacing: 3px; }
+    .brand span { color: var(--accent); }
+    .engine { color: var(--muted); font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase; }
+    main {
+      width: 100%;
+      height: calc(100vh - 76px);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 270px;
+    }
+    #stage { position: relative; min-width: 0; min-height: 0; }
+    canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+    .hint {
+      position: absolute;
+      left: 24px;
+      bottom: 20px;
+      color: #858b93;
+      font-size: 11px;
+      line-height: 1.6;
+      pointer-events: none;
+    }
+    aside {
+      border-left: 1px solid #ffffff12;
+      background: #141619d9;
+      padding: 22px 18px;
+      overflow-y: auto;
+    }
+    .section-label {
+      color: var(--muted);
+      font-size: 9px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin: 4px 0 13px;
+    }
+    .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 25px; }
+    .stat {
+      border: 1px solid var(--line);
+      background: #1b1e22;
+      border-radius: 9px;
+      padding: 12px;
+    }
+    .stat strong { display: block; font-size: 22px; font-weight: 550; font-variant-numeric: tabular-nums; }
+    .stat span { color: var(--muted); font-size: 9px; letter-spacing: 1px; text-transform: uppercase; }
+    .moves { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+    button {
+      min-height: 39px;
+      border: 1px solid #3a3e44;
+      border-radius: 7px;
+      background: #22252a;
+      color: var(--fg);
+      font: inherit;
+      font-size: 12px;
+      cursor: pointer;
+      transition: background .15s, border-color .15s, transform .15s;
+    }
+    button:hover { border-color: var(--accent); background: #2a2e32; }
+    button:active { transform: scale(.97); }
+    button:disabled { opacity: .4; cursor: default; }
+    .moves button { font-weight: 650; font-size: 13px; }
+    .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 20px; }
+    .actions button { padding: 0 8px; }
+    .primary { color: #11140b; background: var(--accent); border-color: var(--accent); font-weight: 700; }
+    .primary:hover { background: #d3ff7b; border-color: #d3ff7b; }
+    .wide { grid-column: 1 / -1; }
+    .legend { margin-top: 24px; padding-top: 17px; border-top: 1px solid var(--line); }
+    .legend p { color: var(--muted); font-size: 11px; line-height: 1.65; margin: 7px 0; }
+    .status { margin-top: 17px; color: var(--muted); font-size: 10px; line-height: 1.5; min-height: 30px; }
+    .status strong { color: var(--accent); font-weight: 600; }
+    @media (max-width: 760px) {
+      body { overflow: auto; }
+      header { height: 62px; padding: 0 16px; }
+      main { height: auto; min-height: calc(100vh - 62px); display: flex; flex-direction: column; }
+      #stage { height: 55vh; min-height: 340px; }
+      aside { border-left: 0; border-top: 1px solid #ffffff12; }
+      .hint { left: 14px; bottom: 10px; font-size: 10px; }
+    }
+  </style>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js",
+        "three/webgpu": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.webgpu.js"
+      }
+    }
+  </script>
+</head>
+<body>
+  <header>
+    <div class="brand">RUBIK<span>.</span>LAB</div>
+    <div class="engine" id="engineLabel">WebGPU · inizializzazione</div>
+  </header>
+
+  <main>
+    <section id="stage">
+      <div class="hint">Trascina per ruotare il cubo · Usa i comandi a destra per girare le facce</div>
+    </section>
+    <aside>
+      <div class="section-label">Partita</div>
+      <div class="stats">
+        <div class="stat"><strong id="moveCount">0</strong><span>Mosse</span></div>
+        <div class="stat"><strong id="timer">00:00</strong><span>Tempo</span></div>
+      </div>
+
+      <div class="section-label">Ruota una faccia</div>
+      <div class="moves">
+        <button data-move="U">U</button>
+        <button data-move="D">D</button>
+        <button data-move="L">L</button>
+        <button data-move="R">R</button>
+        <button data-move="F">F</button>
+        <button data-move="B">B</button>
+        <button data-move="U'">U′</button>
+        <button data-move="D'">D′</button>
+        <button data-move="L'">L′</button>
+        <button data-move="R'">R′</button>
+        <button data-move="F'">F′</button>
+        <button data-move="B'">B′</button>
+      </div>
+
+      <div class="actions">
+        <button class="primary" id="scramble">Mescola</button>
+        <button id="undo">Annulla</button>
+        <button id="reset" class="wide">Ripristina cubo</button>
+      </div>
+
+      <div class="legend">
+        <div class="section-label">Notazione</div>
+        <p><strong>U D L R F B</strong> = alto, basso, sinistra, destra, fronte, retro.</p>
+        <p><strong>′</strong> = rotazione inversa di 90°.</p>
+        <p>Puoi usare anche la tastiera: U, D, L, R, F, B. Tieni premuto Shift per la rotazione inversa.</p>
+      </div>
+      <div class="status" id="status">Inizializzazione del motore 3D…</div>
+    </aside>
+  </main>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { WebGPURenderer } from 'three/webgpu';
+
+    const stage = document.querySelector('#stage');
+    const statusEl = document.querySelector('#status');
+    const engineLabel = document.querySelector('#engineLabel');
+    const moveCountEl = document.querySelector('#moveCount');
+    const timerEl = document.querySelector('#timer');
+    const moveButtons = [...document.querySelectorAll('[data-move]')];
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color('#17191d');
+
+    const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 100);
+    camera.position.set(5.8, 5.2, 7.4);
+    camera.lookAt(0, 0, 0);
+
+    let renderer;
+    let rendererName = 'WebGL fallback';
+    try {
+      renderer = new WebGPURenderer({
+        antialias: true,
+        powerPreference: 'high-performance'
+      });
+      await renderer.init();
+      rendererName = 'WebGPU';
+    } catch (error) {
+      console.warn('WebGPU non disponibile, uso WebGL:', error);
+      renderer = new THREE.WebGLRenderer({
+        antialias: true,
+        powerPreference: 'high-performance'
+      });
+      rendererName = 'WebGL fallback';
+    }
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(stage.clientWidth, stage.clientHeight);
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.15;
+    stage.appendChild(renderer.domElement);
+    engineLabel.textContent = rendererName;
+
+    const cubeRoot = new THREE.Group();
+    scene.add(cubeRoot);
+
+    scene.add(new THREE.HemisphereLight(0xffffff, 0x343944, 2.0));
+    const keyLight = new THREE.DirectionalLight(0xffffff, 3.0);
+    keyLight.position.set(5, 8, 7);
+    scene.add(keyLight);
+    const fillLight = new THREE.DirectionalLight(0x9db7ff, 1.0);
+    fillLight.position.set(-6, 2, -5);
+    scene.add(fillLight);
+
+    const floor = new THREE.Mesh(
+      new THREE.CircleGeometry(5.2, 64),
+      new THREE.MeshBasicMaterial({ color: 0x1b1e23, transparent: true, opacity: 0.8 })
+    );
+    floor.rotation.x = -Math.PI / 2;
+    floor.position.y = -2.05;
+    scene.add(floor);
+
+    const COLORS = {
+      right: 0xc83232,
+      left: 0xff8a18,
+      up: 0xf4f1e8,
+      down: 0xf0d52e,
+      front: 0x28a85a,
+      back: 0x2866c7,
+      inner: 0x17191d
+    };
+    const cubies = [];
+    const cubieGeometry = new THREE.BoxGeometry(0.94, 0.94, 0.94);
+
+    function makeCubieMaterials(x, y, z) {
+      // BoxGeometry material order: +X, -X, +Y, -Y, +Z, -Z.
+      const colorForFace = [
+        x === 1 ? COLORS.right : COLORS.inner,
+        x === -1 ? COLORS.left : COLORS.inner,
+        y === 1 ? COLORS.up : COLORS.inner,
+        y === -1 ? COLORS.down : COLORS.inner,
+        z === 1 ? COLORS.front : COLORS.inner,
+        z === -1 ? COLORS.back : COLORS.inner
+      ];
+      return colorForFace.map(color => new THREE.MeshStandardMaterial({
+        color,
+        roughness: 0.48,
+        metalness: 0.02
+      }));
+    }
+
+    function buildCube() {
+      for (const cubie of [...cubies]) cubeRoot.remove(cubie);
+      cubies.length = 0;
+      for (let x = -1; x <= 1; x++) {
+        for (let y = -1; y <= 1; y++) {
+          for (let z = -1; z <= 1; z++) {
+            const cubie = new THREE.Mesh(cubieGeometry, makeCubieMaterials(x, y, z));
+            cubie.position.set(x, y, z);
+            cubie.userData.home = new THREE.Vector3(x, y, z);
+            cubeRoot.add(cubie);
+            cubies.push(cubie);
+          }
+        }
+      }
+      cubeRoot.rotation.set(-0.48, 0.62, 0.02);
+    }
+    buildCube();
+
+    const moveDefinitions = {
+      U: { axis: 'y', layer: 1, angle: -Math.PI / 2 },
+      D: { axis: 'y', layer: -1, angle: Math.PI / 2 },
+      R: { axis: 'x', layer: 1, angle: -Math.PI / 2 },
+      L: { axis: 'x', layer: -1, angle: Math.PI / 2 },
+      F: { axis: 'z', layer: 1, angle: -Math.PI / 2 },
+      B: { axis: 'z', layer: -1, angle: Math.PI / 2 }
+    };
+
+    let busy = false;
+    let moves = 0;
+    let history = [];
+    let startedAt = null;
+    let timerInterval = null;
+
+    function updateStats() {
+      moveCountEl.textContent = String(moves);
+    }
+    function startTimer() {
+      if (startedAt !== null) return;
+      startedAt = Date.now();
+      timerInterval = setInterval(() => {
+        const seconds = Math.floor((Date.now() - startedAt) / 1000);
+        timerEl.textContent = `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`;
+      }, 250);
+    }
+    function stopTimer() {
+      if (timerInterval) clearInterval(timerInterval);
+      timerInterval = null;
+      startedAt = null;
+      timerEl.textContent = '00:00';
+    }
+    function setBusy(value) {
+      busy = value;
+      moveButtons.forEach(button => button.disabled = value);
+      document.querySelector('#scramble').disabled = value;
+      document.querySelector('#undo').disabled = value || history.length === 0;
+      document.querySelector('#reset').disabled = value;
+    }
+    function inverseMove(move) {
+      return move.endsWith("'") ? move.slice(0, -1) : `${move}'`;
+    }
+    function snapCubie(cubie) {
+      cubie.position.set(
+        Math.round(cubie.position.x),
+        Math.round(cubie.position.y),
+        Math.round(cubie.position.z)
+      );
+      cubie.quaternion.normalize();
+      cubie.updateMatrix();
+    }
+
+    function animateFaceTurn(move, record = true) {
+      if (busy) return Promise.resolve();
+      const face = move.replace("'", '');
+      const definition = moveDefinitions[face];
+      if (!definition) return Promise.resolve();
+
+      const direction = move.endsWith("'") ? -1 : 1;
+      const targetAngle = definition.angle * direction;
+      const selected = cubies.filter(cubie =>
+        Math.round(cubie.position[definition.axis]) === definition.layer
+      );
+      if (selected.length !== 9) {
+        statusEl.textContent = `Errore interno: selezionati ${selected.length} cubetti invece di 9.`;
+        return Promise.resolve();
+      }
+
+      setBusy(true);
+      startTimer();
+      statusEl.textContent = `Rotazione ${move}…`;
+
+      const pivot = new THREE.Group();
+      cubeRoot.add(pivot);
+      selected.forEach(cubie => pivot.attach(cubie));
+
+      const duration = 230;
+      const start = performance.now();
+      return new Promise(resolve => {
+        function step(now) {
+          const raw = Math.min((now - start) / duration, 1);
+          const eased = 1 - Math.pow(1 - raw, 3);
+          pivot.rotation[definition.axis] = targetAngle * eased;
+
+          if (raw < 1) {
+            requestAnimationFrame(step);
+            return;
+          }
+
+          pivot.rotation[definition.axis] = targetAngle;
+          pivot.updateMatrixWorld(true);
+          selected.forEach(cubie => {
+            cubeRoot.attach(cubie);
+            snapCubie(cubie);
+          });
+          cubeRoot.remove(pivot);
+
+          if (record) {
+            history.push(move);
+            moves++;
+          }
+          updateStats();
+          setBusy(false);
+          statusEl.textContent = 'Pronto. Seleziona un’altra faccia oppure trascina il cubo.';
+          resolve();
+        }
+        requestAnimationFrame(step);
+      });
+    }
+
+    async function scramble() {
+      if (busy) return;
+      history = [];
+      moves = 0;
+      updateStats();
+      const faces = Object.keys(moveDefinitions);
+      let previous = '';
+      const sequence = [];
+      for (let i = 0; i < 22; i++) {
+        let face;
+        do { face = faces[Math.floor(Math.random() * faces.length)]; } while (face === previous);
+        previous = face;
+        sequence.push(Math.random() > 0.5 ? face : `${face}'`);
+      }
+      statusEl.textContent = 'Mescolamento del cubo…';
+      for (const move of sequence) await animateFaceTurn(move, true);
+      history = sequence.slice();
+      statusEl.textContent = 'Cubo mescolato. Prova a risolverlo.';
+      setBusy(false);
+    }
+
+    async function undo() {
+      if (busy || history.length === 0) return;
+      const last = history.pop();
+      moves = Math.max(0, moves - 1);
+      updateStats();
+      await animateFaceTurn(inverseMove(last), false);
+      document.querySelector('#undo').disabled = history.length === 0;
+    }
+
+    function resetCube() {
+      if (busy) return;
+      buildCube();
+      history = [];
+      moves = 0;
+      updateStats();
+      stopTimer();
+      setBusy(false);
+      statusEl.textContent = 'Cubo ripristinato.';
+    }
+
+    moveButtons.forEach(button => {
+      button.addEventListener('click', () => animateFaceTurn(button.dataset.move));
+    });
+    document.querySelector('#scramble').addEventListener('click', scramble);
+    document.querySelector('#undo').addEventListener('click', undo);
+    document.querySelector('#reset').addEventListener('click', resetCube);
+
+    window.addEventListener('keydown', event => {
+      if (event.repeat || event.target instanceof HTMLButtonElement) return;
+      const key = event.key.toUpperCase();
+      if (moveDefinitions[key]) animateFaceTurn(event.shiftKey ? `${key}'` : key);
+    });
+
+    // Drag to rotate the whole cube; face turns remain discrete 90-degree moves.
+    let dragging = false;
+    let lastPointerX = 0;
+    let lastPointerY = 0;
+    renderer.domElement.addEventListener('pointerdown', event => {
+      dragging = true;
+      lastPointerX = event.clientX;
+      lastPointerY = event.clientY;
+      renderer.domElement.setPointerCapture(event.pointerId);
+    });
+    renderer.domElement.addEventListener('pointermove', event => {
+      if (!dragging || busy) return;
+      const dx = event.clientX - lastPointerX;
+      const dy = event.clientY - lastPointerY;
+      lastPointerX = event.clientX;
+      lastPointerY = event.clientY;
+      cubeRoot.rotation.y += dx * 0.008;
+      cubeRoot.rotation.x += dy * 0.008;
+    });
+    function endDrag() { dragging = false; }
+    renderer.domElement.addEventListener('pointerup', endDrag);
+    renderer.domElement.addEventListener('pointercancel', endDrag);
+
+    function resize() {
+      const width = stage.clientWidth;
+      const height = stage.clientHeight;
+      if (!width || !height) return;
+      camera.aspect = width / height;
+      camera.updateProjectionMatrix();
+      renderer.setSize(width, height);
+    }
+    window.addEventListener('resize', resize);
+
+    statusEl.textContent = 'Pronto. Trascina il cubo o usa i comandi.';
+    setBusy(false);
+    renderer.setAnimationLoop(() => {
+      renderer.render(scene, camera);
+    });
+  </script>
+</body>
+</html>

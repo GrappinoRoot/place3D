@@ -9,7 +9,7 @@
   <meta property="og:title" content="Place3D">
   <meta property="og:description" content="Esperienze 3D interattive create con Three.js.">
   <meta property="og:image" content="assets/og-image.png">
-  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/favicon.gif" type="image/svg+xml">
   <meta http-equiv="Content-Security-Policy"
     content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-src 'self'; object-src 'none'; base-uri 'self';">
   <style>
@@ -21,8 +21,8 @@
 
     body {
       font-family: system-ui, sans-serif;
-      background: #0b0f1a;
-      color: #e6e9f2;
+      background: #000000;
+      color: #ea0707;
       padding: 24px;
     }
 
@@ -33,8 +33,9 @@
     }
 
     .card {
-      background: #141a2b;
+      background: #b90467;
       border-radius: 12px;
+      color: #110101;
       overflow: hidden;
       cursor: pointer;
       transition: transform 0.2s ease, box-shadow 0.2s ease;
@@ -42,7 +43,7 @@
 
     .card:hover {
       transform: translateY(-4px);
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
+      box-shadow: 0 16px 32px rgba(106, 19, 64, 0.4);
     }
 
     .card img {
@@ -149,9 +150,7 @@
 </head>
 
 <body>
-  <video id="bg" autoplay muted loop playsinline>
-    <source src="assets/sfondo.mp4" type="video/mp4">
-  </video>
+  <canvas id="bg"></canvas>
   <header class="hero">
     <h1>Place3D</h1>
     <p>La nostra visione di tridimensionale</p>
@@ -162,7 +161,7 @@
     <span class="close" id="close">&times;</span>
     <iframe id="frame" sandbox="allow-scripts allow-same-origin" loading="lazy" referrerpolicy="no-referrer" allow="fullscreen"></iframe>
   </div>
-
+  <script type="module" src="bg.js"></script>
   <script src="app.js" defer></script>
 </body>
 

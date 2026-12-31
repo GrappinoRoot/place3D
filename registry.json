@@ -4,7 +4,7 @@
     "title": "Cubo Rotante",
     "tag": "Geometria",
     "description": "Cubo che ruota con MeshNormalMaterial.",
-    "author": "contributor",
+    "author": "Antonio Carmellino",
     "thumbnail": "assets/thumbnails/spinning-cube.png"
   },
   {
@@ -12,7 +12,7 @@
     "title": "Dodge Cube",
     "tag": "Gaming",
     "description": "Schiva i blocchi rossi e raccogli le monete gialle. Velocità crescente.",
-    "author": "contributor",
+    "author": "Antonio Carmellino",
     "thumbnail": "assets/thumbnails/dodge-cube.png"
   },
   {
@@ -20,7 +20,7 @@
     "title": "Torus Knot",
     "tag": "Geometria",
     "description": "Toroide annodato con sfere orbitanti e luce dinamica.",
-    "author": "contributor",
+    "author": "Antonio Carmellino",
     "thumbnail": "assets/thumbnails/torus-knot.png"
   },
   {
@@ -28,7 +28,7 @@
     "title": "Particle Wave",
     "tag": "Particelle",
     "description": "Onda di 6400 particelle animate con colori gradient.",
-    "author": "contributor",
+    "author": "Antonio Carmellino",
     "thumbnail": "assets/thumbnails/particle-wave.png"
   },
   {
@@ -36,7 +36,15 @@
     "title": "Fantasy Knight",
     "tag": "Personaggio 3D",
     "description": "Cavaliere fantasy con armatura, spada, mantello animato e particelle magiche.",
-    "author": "contributor",
+    "author": "Antonio Carmellino",
     "thumbnail": "assets/thumbnails/fantasy-character.png"
+  },
+  {
+    "id": "rubik-cube",
+    "title": "Rubik Cube",
+    "tag": "Gaming",
+    "description": "Lab dove esercitarsi con la risoluzione del cubo di rubik.",
+    "author": "Antonio Carmellino",
+    "thumbnail": "assets/thumbnails/rubik-cube.png"
   }
 ]
