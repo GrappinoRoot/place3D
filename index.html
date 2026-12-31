@@ -68,36 +68,7 @@
 
     .card .tag {
       font-size: 12px;
-      opacity: .7;
-    }
-
-    .overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, .85);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      z-index: 10;
-    }
-
-    .overlay.open {
-      display: flex;
-    }
-
-    .overlay iframe {
-      width: 90vw;
-      height: 90vh;
-      border: 0;
-      border-radius: 8px;
-    }
-
-    .close {
-      position: absolute;
-      top: 16px;
-      right: 24px;
-      font-size: 28px;
-      cursor: pointer;
+      opacity: #5a5a7a;
     }
 
     .hero {
@@ -156,11 +127,6 @@
     <p>La nostra visione di tridimensionale</p>
   </header>
   <div id="grid" class="grid"></div>
-
-  <div id="overlay" class="overlay">
-    <span class="close" id="close">&times;</span>
-    <iframe id="frame" sandbox="allow-scripts allow-same-origin" loading="lazy" referrerpolicy="no-referrer" allow="fullscreen"></iframe>
-  </div>
   <script type="module" src="bg.js"></script>
   <script src="app.js" defer></script>
 </body>

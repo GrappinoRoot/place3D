@@ -1,21 +1,7 @@
 const grid = document.getElementById('grid');
-const overlay = document.getElementById('overlay');
-const frame = document.getElementById('frame');
-const close = document.getElementById('close');
 const search = document.getElementById('search');
 
 let allItems = [];
-
-function openExperience(id) {
-  if (!/^[a-z0-9-]+$/.test(id)) return;
-  frame.src = `experiences/${id}/index.html`;
-  overlay.classList.add('open');
-}
-
-function closeOverlay() {
-  overlay.classList.remove('open');
-  frame.src = 'about:blank';
-}
 
 function render(items) {
   grid.innerHTML = '';
@@ -38,7 +24,8 @@ function render(items) {
     meta.append(title, tag);
 
     card.append(img, meta);
-    card.addEventListener('click', () => openExperience(item.id));
+    card.addEventListener('click', () => { window.location.href = 'experience.html?id=' + item.id;
+    });
     grid.appendChild(card);
   });
 }
@@ -61,6 +48,3 @@ if (search) {
   });
 }
 
-close.addEventListener('click', closeOverlay);
-overlay.addEventListener('click', e => { if (e.target === overlay) closeOverlay(); });
-document.addEventListener('keydown', e => { if (e.key === 'Escape') closeOverlay(); });
